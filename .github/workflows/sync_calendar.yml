@@ -9,7 +9,8 @@ on:
       - main
     paths-ignore:
       - 'README.md'
-      - 'AI_CONTEXT.md'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
 
 permissions:
   contents: write

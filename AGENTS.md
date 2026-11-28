@@ -1,4 +1,4 @@
-# AI Agent Context & Operational Handbook (AI_CONTEXT.md)
+# AI Agent Context & Operational Handbook (AGENTS.md)
 
 > **For LLMs & AI Coding Assistants (Gemini, Claude Code, Codex, Cursor, Antigravity):**
 > Read this document first. It defines the project's architecture, philosophy, operational procedures, and **the Scenario C Auto-Ingestion Protocol** for adding new topics/companies based on historical event patterns.
@@ -133,7 +133,7 @@ git push origin main
 │   └── sync_calendar.yml     # GitHub Actions workflow (runs every 6h and deploys to gh-pages)
 ├── requirements.txt          # Python dependencies
 ├── README.md                 # User-facing guide and calendar subscription instructions
-└── AI_CONTEXT.md             # Primary multi-model instruction manual
+└── AGENTS.md                 # Primary multi-model instruction manual
 ```
 
 ---
@@ -155,3 +155,4 @@ git push origin main
 
 | 2026-09-06 | Antigravity (Gemini) | Remove redundant CLAUDE.md | Consolidated all agent guidelines into single authoritative AI_CONTEXT.md file. |
 | 2026-10-04 | Claude Code (Opus 5.5) | Confirmed-only data policy | Removed guessed curated dates (e.g. OpenAI DevDay listed Oct 6, actual Sep 29), required `source_url`, dropped past events, YouTube now uses real scheduled start (was upload time), Techmeme demoted to unpublished leads, dedup by ±2h instead of same day. |
+| 2026-11-28 | Claude Code (Opus 5.5) | Rename to AGENTS.md | Renamed AI_CONTEXT.md to AGENTS.md (standard file read by Antigravity/Gemini, Codex, etc.); CLAUDE.md only imports it with `@AGENTS.md`. |

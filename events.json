@@ -1,5 +1,57 @@
 [
   {
+    "uid": "yt-QIuhcK_r9MQ",
+    "title": "AWS: CEO Keynote | AWS re:Invent 2026",
+    "company": "AWS",
+    "category": "Data & Cloud Infrastructure",
+    "start_time": "2026-12-01T16:00:00+00:00",
+    "end_time": "2026-12-01T18:00:00+00:00",
+    "stream_url": "https://www.youtube.com/watch?v=QIuhcK_r9MQ",
+    "description": "Scheduled live broadcast on the official AWS YouTube channel.\n(Start time from YouTube's schedule; end time not published.)\nWatch live at https://www.youtube.com/watch?v=QIuhcK_r9MQ",
+    "location": "YouTube Live - https://www.youtube.com/watch?v=QIuhcK_r9MQ",
+    "source": "youtube_live",
+    "source_url": "https://www.youtube.com/watch?v=QIuhcK_r9MQ"
+  },
+  {
+    "uid": "yt-ELLEbQ2o83M",
+    "title": "AWS: Data & AI Keynote | AWS re:Invent 2026",
+    "company": "AWS",
+    "category": "Data & Cloud Infrastructure",
+    "start_time": "2026-12-02T16:00:00+00:00",
+    "end_time": "2026-12-02T18:00:00+00:00",
+    "stream_url": "https://www.youtube.com/watch?v=ELLEbQ2o83M",
+    "description": "Scheduled live broadcast on the official AWS YouTube channel.\n(Start time from YouTube's schedule; end time not published.)\nWatch live at https://www.youtube.com/watch?v=ELLEbQ2o83M",
+    "location": "YouTube Live - https://www.youtube.com/watch?v=ELLEbQ2o83M",
+    "source": "youtube_live",
+    "source_url": "https://www.youtube.com/watch?v=ELLEbQ2o83M"
+  },
+  {
+    "uid": "yt-6zeHoRbGvp8",
+    "title": "AWS: Partner Keynote | AWS re:Invent 2026",
+    "company": "AWS",
+    "category": "Data & Cloud Infrastructure",
+    "start_time": "2026-12-02T22:30:00+00:00",
+    "end_time": "2026-12-03T00:30:00+00:00",
+    "stream_url": "https://www.youtube.com/watch?v=6zeHoRbGvp8",
+    "description": "Scheduled live broadcast on the official AWS YouTube channel.\n(Start time from YouTube's schedule; end time not published.)\nWatch live at https://www.youtube.com/watch?v=6zeHoRbGvp8",
+    "location": "YouTube Live - https://www.youtube.com/watch?v=6zeHoRbGvp8",
+    "source": "youtube_live",
+    "source_url": "https://www.youtube.com/watch?v=6zeHoRbGvp8"
+  },
+  {
+    "uid": "yt-21BVC7VKge8",
+    "title": "AWS: Technical Innovations Keynote | AWS re:Invent 2026",
+    "company": "AWS",
+    "category": "Data & Cloud Infrastructure",
+    "start_time": "2026-12-04T16:00:00+00:00",
+    "end_time": "2026-12-04T18:00:00+00:00",
+    "stream_url": "https://www.youtube.com/watch?v=21BVC7VKge8",
+    "description": "Scheduled live broadcast on the official AWS YouTube channel.\n(Start time from YouTube's schedule; end time not published.)\nWatch live at https://www.youtube.com/watch?v=21BVC7VKge8",
+    "location": "YouTube Live - https://www.youtube.com/watch?v=21BVC7VKge8",
+    "source": "youtube_live",
+    "source_url": "https://www.youtube.com/watch?v=21BVC7VKge8"
+  },
+  {
     "uid": "yt-BGAVxG5_ybs",
     "title": "GitHub: GitHub Copilot Day live: new releases, real workflows, and live coding",
     "company": "GitHub",

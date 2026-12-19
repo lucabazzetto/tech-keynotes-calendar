@@ -3,10 +3,9 @@ import os
 import re
 import sys
 import yaml
-from datetime import datetime
 from dateutil import parser
-import pytz
 import requests
+from src.models import VALID_CATEGORIES
 
 def load_yaml(filepath):
     if not os.path.exists(filepath):
@@ -134,7 +133,7 @@ def main():
     # add-channel
     p_chan = subparsers.add_parser("add-channel", help="Add a company YouTube channel and Techmeme topic to monitored sources")
     p_chan.add_argument("--company", required=True, help="Company name (e.g. Anthropic, Figma)")
-    p_chan.add_argument("--category", default="AI & LLMs", choices=["Hardware & Consumer Tech", "Data & Cloud Infrastructure", "AI & LLMs", "Software & Dev Tools"])
+    p_chan.add_argument("--category", default="AI & LLMs", choices=list(VALID_CATEGORIES))
     p_chan.add_argument("--handle", help="YouTube handle (e.g. @anthropic-ai)")
     p_chan.add_argument("--channel-id", help="Explicit YouTube Channel ID (starts with UC...)")
     p_chan.add_argument("--name", help="Display name (defaults to company)")
@@ -148,7 +147,7 @@ def main():
     p_ev.add_argument("--uid", help="Unique event ID")
     p_ev.add_argument("--title", required=True, help="Event title (e.g. Anthropic Spring Showcase)")
     p_ev.add_argument("--company", required=True, help="Company name")
-    p_ev.add_argument("--category", default="AI & LLMs")
+    p_ev.add_argument("--category", default="AI & LLMs", choices=list(VALID_CATEGORIES))
     p_ev.add_argument("--start-time", required=True, help="ISO-8601 start with TZ offset (e.g. 2026-10-22T10:00:00-07:00)")
     p_ev.add_argument("--end-time", help="ISO-8601 end with TZ offset; omit if the organizer hasn't published one")
     p_ev.add_argument("--stream-url", required=True, help="Livestream / official landing URL")

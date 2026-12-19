@@ -1,11 +1,32 @@
 from datetime import date, datetime, timedelta
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 import yaml
 from icalendar import Calendar
-from typing import List
+from typing import List, Optional
 
 
-def load_techmeme_leads(config_path: str = "config/sources.yaml") -> List[dict]:
+def _build_session() -> requests.Session:
+    session = requests.Session()
+    retry = Retry(
+        total=2,
+        backoff_factor=0.5,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=("GET",),
+    )
+    adapter = HTTPAdapter(max_retries=retry)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    session.headers.update({"User-Agent": "Mozilla/5.0 (TechKeynoteCalendar/1.0)"})
+    return session
+
+
+def load_techmeme_leads(
+    config_path: str = "config/sources.yaml",
+    errors: Optional[List[str]] = None,
+    session: Optional[requests.Session] = None,
+) -> List[dict]:
     """Return keyword-matched Techmeme events as *leads* for manual verification.
 
     Techmeme publishes date-only entries (no keynote time) and its dates have been seen
@@ -14,9 +35,12 @@ def load_techmeme_leads(config_path: str = "config/sources.yaml") -> List[dict]:
     leads = []
     try:
         with open(config_path, "r", encoding="utf-8") as f:
-            cfg = yaml.safe_load(f)
+            cfg = yaml.safe_load(f) or {}
     except Exception as e:
-        print(f"Error reading {config_path}: {e}")
+        msg = f"techmeme: error reading {config_path}: {e}"
+        print(msg)
+        if errors is not None:
+            errors.append(msg)
         return leads
 
     tm_cfg = cfg.get("techmeme", {})
@@ -28,14 +52,20 @@ def load_techmeme_leads(config_path: str = "config/sources.yaml") -> List[dict]:
     negative_keywords = [k.lower() for k in tm_cfg.get("negative_keywords", [])]
 
     try:
-        headers = {"User-Agent": "Mozilla/5.0 (TechKeynoteCalendar/1.0)"}
-        resp = requests.get(feed_url, headers=headers, timeout=12)
+        sess = session or _build_session()
+        resp = sess.get(feed_url, timeout=12)
         if resp.status_code != 200:
+            msg = f"techmeme: HTTP {resp.status_code}"
             print(f"Failed to fetch Techmeme feed (status {resp.status_code})")
+            if errors is not None:
+                errors.append(msg)
             return leads
         cal = Calendar.from_ical(resp.content)
     except Exception as err:
+        msg = f"techmeme: {err}"
         print(f"Could not retrieve or parse Techmeme ICS feed: {err}")
+        if errors is not None:
+            errors.append(msg)
         return leads
 
     for component in cal.walk():

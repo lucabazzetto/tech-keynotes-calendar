@@ -1,10 +1,10 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from dateutil import parser
 import feedparser
 import json
-import pytz
-import re
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 import yaml
 from typing import List, Optional
 from src.models import KeynoteEvent
@@ -17,49 +17,91 @@ KEYNOTE_KEYWORDS = [
 # Recaps and replays are uploaded videos, not scheduled broadcasts.
 EXCLUDE_KEYWORDS = ["highlights", "recap", "replay", "in under", "in 10 minutes", "supercut"]
 
-LIVE_DETAILS_RE = re.compile(r'"liveBroadcastDetails":(\{[^{}]*\})')
+LIVE_DETAILS_MARKER = '"liveBroadcastDetails":'
+YOUTUBE_CONSENT_COOKIES = {"SOCS": "CAESEwgDEgk1MzQzMjU2MTcaAmVuIAEaBgiA_LyaBg"}
+
+
+def build_http_session() -> requests.Session:
+    session = requests.Session()
+    retry = Retry(
+        total=2,
+        backoff_factor=0.5,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=("GET",),
+    )
+    adapter = HTTPAdapter(max_retries=retry)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    session.headers.update({
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9",
+    })
+    session.cookies.update(YOUTUBE_CONSENT_COOKIES)
+    return session
 
 
 def parse_live_details(watch_html: str) -> Optional[dict]:
-    """Extract YouTube's liveBroadcastDetails (official scheduled start) from a watch page."""
-    m = LIVE_DETAILS_RE.search(watch_html)
-    if not m:
+    """Extract YouTube's liveBroadcastDetails JSON object (supports nested objects)."""
+    idx = watch_html.find(LIVE_DETAILS_MARKER)
+    if idx == -1:
+        return None
+    start = watch_html.find("{", idx + len(LIVE_DETAILS_MARKER))
+    if start == -1:
         return None
     try:
-        return json.loads(m.group(1))
+        obj, _ = json.JSONDecoder().raw_decode(watch_html, start)
+        return obj if isinstance(obj, dict) else None
     except ValueError:
         return None
 
 
-def fetch_live_details(url: str) -> Optional[dict]:
-    headers = {"User-Agent": "Mozilla/5.0 (TechKeynoteCalendar/1.0)", "Accept-Language": "en"}
-    resp = requests.get(url, headers=headers, timeout=15)
+def fetch_live_details(url: str, session: Optional[requests.Session] = None) -> Optional[dict]:
+    sess = session or build_http_session()
+    resp = sess.get(url, timeout=15)
     if resp.status_code != 200:
         return None
     return parse_live_details(resp.text)
 
 
-def check_youtube_streams(config_path: str = "config/sources.yaml", now: datetime = None) -> List[KeynoteEvent]:
+def check_youtube_streams(
+    config_path: str = "config/sources.yaml",
+    now: Optional[datetime] = None,
+    errors: Optional[List[str]] = None,
+    session: Optional[requests.Session] = None,
+) -> List[KeynoteEvent]:
     """Return only upcoming or in-progress scheduled live streams, timed by YouTube's own schedule."""
-    now = now or datetime.now(pytz.utc)
+    now = now or datetime.now(timezone.utc)
     events = []
     try:
         with open(config_path, "r", encoding="utf-8") as f:
-            cfg = yaml.safe_load(f)
+            cfg = yaml.safe_load(f) or {}
     except Exception as e:
-        print(f"Error reading {config_path}: {e}")
+        msg = f"youtube: error reading {config_path}: {e}"
+        print(msg)
+        if errors is not None:
+            errors.append(msg)
         return events
+
+    sess = session or build_http_session()
 
     for ch in cfg.get("youtube_channels", []):
         ch_id = ch.get("id")
         ch_name = ch.get("name")
         company = ch.get("company", ch_name)
-        category = ch.get("category", "General Tech")
+        category = ch.get("category", "Hardware & Consumer Tech")
         duration_mins = ch.get("default_duration_minutes", 120)
 
         feed_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={ch_id}"
         try:
-            feed = feedparser.parse(feed_url)
+            feed_resp = sess.get(feed_url, timeout=15)
+            if feed_resp.status_code != 200:
+                msg = f"youtube:{ch_name}: RSS HTTP {feed_resp.status_code}"
+                print(f"Could not check YouTube channel {ch_name}: HTTP {feed_resp.status_code}")
+                if errors is not None:
+                    errors.append(msg)
+                continue
+
+            feed = feedparser.parse(feed_resp.content)
             for entry in feed.entries:
                 title = entry.title
                 title_lower = title.lower()
@@ -68,7 +110,7 @@ def check_youtube_streams(config_path: str = "config/sources.yaml", now: datetim
                 if any(k in title_lower for k in EXCLUDE_KEYWORDS):
                     continue
 
-                details = fetch_live_details(entry.link)
+                details = fetch_live_details(entry.link, session=sess)
                 if not details or not details.get("startTimestamp"):
                     continue  # regular upload, not a scheduled broadcast
                 if details.get("endTimestamp") and not details.get("isLiveNow"):
@@ -76,7 +118,7 @@ def check_youtube_streams(config_path: str = "config/sources.yaml", now: datetim
 
                 start_dt = parser.parse(details["startTimestamp"])
                 if start_dt.tzinfo is None:
-                    start_dt = pytz.utc.localize(start_dt)
+                    start_dt = start_dt.replace(tzinfo=timezone.utc)
                 end_dt = start_dt + timedelta(minutes=duration_mins)
                 if end_dt <= now and not details.get("isLiveNow"):
                     continue
@@ -100,6 +142,9 @@ def check_youtube_streams(config_path: str = "config/sources.yaml", now: datetim
                     source_url=entry.link,
                 ))
         except Exception as err:
+            msg = f"youtube:{ch_name}: {err}"
             print(f"Could not check YouTube channel {ch_name}: {err}")
+            if errors is not None:
+                errors.append(msg)
 
     return events

@@ -4,8 +4,9 @@ from typing import List
 from icalendar import Calendar
 from src.models import KeynoteEvent
 
+
 def generate_ics(events: List[KeynoteEvent], output_path: str = "public/tech_events.ics"):
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
     cal = Calendar()
     cal.add("prodid", "-//TechAndDataKeynotes//EN")
     cal.add("version", "2.0")
@@ -23,17 +24,45 @@ def generate_ics(events: List[KeynoteEvent], output_path: str = "public/tech_eve
         f.write(cal.to_ical())
     print(f"✅ Generated iCalendar feed: {output_path} ({len(events)} events)")
 
+
 def generate_json(events: List[KeynoteEvent], output_path: str = "public/events.json"):
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
     data = [e.to_dict() for e in events]
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
     print(f"✅ Generated JSON API: {output_path}")
 
+
+def generate_health(result, output_path: str = "public/health.json"):
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    serialized_leads = [
+        {
+            "title": lead["title"],
+            "start_date": lead["start_date"].isoformat(),
+            "end_date": lead["end_date"].isoformat(),
+            "url": lead.get("url", ""),
+        }
+        for lead in result.uncovered_leads
+    ]
+    payload = {
+        "status": "degraded" if result.errors else "ok",
+        "last_run_utc": result.ran_at.isoformat(),
+        "events_count": len(result.events),
+        "leads_count": len(serialized_leads),
+        "errors_count": len(result.errors),
+        "errors": result.errors,
+        "leads": serialized_leads,
+    }
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+    print(f"✅ Generated health report: {output_path} (status={payload['status']})")
+
+
 def generate_html(events: List[KeynoteEvent], output_path: str = "public/index.html"):
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    events_json = json.dumps([e.to_dict() for e in events])
-    
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    # Escape </ to prevent closing the inline <script> tag via untrusted titles/descriptions
+    events_json = json.dumps([e.to_dict() for e in events]).replace("</", "<\\/")
+
     html_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -53,6 +82,7 @@ def generate_html(events: List[KeynoteEvent], output_path: str = "public/index.h
       --hardware: #f0883e;
       --data: #3fb950;
       --ai: #a371f7;
+      --dev: #79c0ff;
     }}
     * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }}
     body {{ background-color: var(--bg); color: var(--text); padding: 2rem 1rem; line-height: 1.5; }}
@@ -60,7 +90,7 @@ def generate_html(events: List[KeynoteEvent], output_path: str = "public/index.h
     header {{ text-align: center; margin-bottom: 2.5rem; }}
     h1 {{ color: var(--heading); font-size: 2.2rem; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }}
     .subtitle {{ color: #8b949e; font-size: 1.1rem; max-width: 650px; margin: 0 auto 1.5rem; }}
-    
+
     .cta-banner {{
       background: linear-gradient(135deg, rgba(88, 166, 255, 0.1), rgba(163, 113, 247, 0.1));
       border: 1px solid var(--border);
@@ -76,7 +106,7 @@ def generate_html(events: List[KeynoteEvent], output_path: str = "public/index.h
     .cta-text h3 {{ color: var(--heading); margin-bottom: 0.25rem; font-size: 1.2rem; }}
     .cta-text p {{ color: #8b949e; font-size: 0.95rem; }}
     .cta-actions {{ display: flex; gap: 0.75rem; flex-wrap: wrap; }}
-    
+
     .btn {{
       padding: 0.6rem 1.2rem;
       border-radius: 6px;
@@ -94,7 +124,7 @@ def generate_html(events: List[KeynoteEvent], output_path: str = "public/index.h
     .btn-primary:hover {{ background: var(--accent-hover); color: #fff; }}
     .btn-secondary {{ background: #21262d; color: var(--heading); border: 1px solid var(--border); }}
     .btn-secondary:hover {{ background: #30363d; border-color: #8b949e; }}
-    
+
     .filters {{ display: flex; gap: 0.5rem; margin-bottom: 1.5rem; overflow-x: auto; padding-bottom: 0.5rem; }}
     .filter-btn {{
       background: #21262d;
@@ -105,9 +135,10 @@ def generate_html(events: List[KeynoteEvent], output_path: str = "public/index.h
       cursor: pointer;
       font-size: 0.85rem;
       font-weight: 500;
+      white-space: nowrap;
     }}
     .filter-btn.active, .filter-btn:hover {{ background: var(--accent); color: #0d1117; border-color: var(--accent); }}
-    
+
     .events-grid {{ display: flex; flex-direction: column; gap: 1rem; }}
     .card {{
       background: var(--card-bg);
@@ -120,7 +151,7 @@ def generate_html(events: List[KeynoteEvent], output_path: str = "public/index.h
       transition: border-color 0.2s ease;
     }}
     .card:hover {{ border-color: #58a6ff66; }}
-    
+
     .card-header {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }}
     .card-title {{ font-size: 1.25rem; font-weight: 600; color: var(--heading); }}
     .badge {{
@@ -133,18 +164,18 @@ def generate_html(events: List[KeynoteEvent], output_path: str = "public/index.h
       letter-spacing: 0.5px;
     }}
     .badge-hardware {{ background: rgba(240, 136, 62, 0.15); color: var(--hardware); border: 1px solid rgba(240, 136, 62, 0.4); }}
-    .badge-datacloude {{ background: rgba(63, 185, 80, 0.15); color: var(--data); border: 1px solid rgba(63, 185, 80, 0.4); }}
+    .badge-data {{ background: rgba(63, 185, 80, 0.15); color: var(--data); border: 1px solid rgba(63, 185, 80, 0.4); }}
     .badge-ai {{ background: rgba(163, 113, 247, 0.15); color: var(--ai); border: 1px solid rgba(163, 113, 247, 0.4); }}
-    
+    .badge-dev {{ background: rgba(121, 192, 255, 0.15); color: var(--dev); border: 1px solid rgba(121, 192, 255, 0.4); }}
+
     .time-row {{ display: flex; flex-wrap: wrap; gap: 1.5rem; font-size: 0.9rem; color: #8b949e; align-items: center; }}
     .time-item {{ display: flex; align-items: center; gap: 0.4rem; }}
-    .countdown {{ font-weight: 600; color: var(--accent); }}
-    .card-desc {{ color: #8b949e; font-size: 0.95rem; }}
-    
+    .card-desc {{ color: #8b949e; font-size: 0.95rem; white-space: pre-line; }}
+
     .card-footer {{ display: flex; justify-content: space-between; align-items: center; margin-top: 0.25rem; padding-top: 0.75rem; border-top: 1px solid #21262d; }}
     .company-tag {{ font-weight: 600; color: #f0f6fc; font-size: 0.85rem; }}
     .card-actions {{ display: flex; gap: 0.5rem; }}
-    
+
     .toast {{
       position: fixed; bottom: 20px; right: 20px;
       background: #238636; color: #fff;
@@ -177,7 +208,8 @@ def generate_html(events: List[KeynoteEvent], output_path: str = "public/index.h
       <button class="filter-btn active" onclick="filterEvents('all', this)">All Keynotes</button>
       <button class="filter-btn" onclick="filterEvents('Hardware & Consumer Tech', this)">📱 Hardware & Gadgets</button>
       <button class="filter-btn" onclick="filterEvents('Data & Cloud Infrastructure', this)">☁️ Data & Cloud</button>
-      <button class="filter-btn" onclick="filterEvents('AI & LLMs', this)">🧠 AI & Frontier Models</button>
+      <button class="filter-btn" onclick="filterEvents('AI & LLMs', this)">🧠 AI & LLMs</button>
+      <button class="filter-btn" onclick="filterEvents('Software & Dev Tools', this)">🛠️ Software & Dev</button>
     </div>
 
     <div id="events-container" class="events-grid"></div>
@@ -188,6 +220,20 @@ def generate_html(events: List[KeynoteEvent], output_path: str = "public/index.h
   <script>
     const eventsData = {events_json};
     let currentFilter = 'all';
+
+    function escapeHtml(value) {{
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }}
+
+    function safeHttpUrl(url) {{
+      if (typeof url !== 'string') return '';
+      return /^https?:\\/\\//i.test(url.trim()) ? url.trim() : '';
+    }}
 
     function getIcsAbsoluteUrl() {{
       const loc = window.location.href.split('?')[0].split('#')[0];
@@ -204,9 +250,8 @@ def generate_html(events: List[KeynoteEvent], output_path: str = "public/index.h
 
     function openGCalSubscribe() {{
       const icsUrl = getIcsAbsoluteUrl();
-      // Google Calendar Subscribe by URL web link
       const gcalUrl = 'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(icsUrl);
-      window.open(gcalUrl, '_blank');
+      window.open(gcalUrl, '_blank', 'noopener,noreferrer');
     }}
 
     function showToast(msg) {{
@@ -221,6 +266,13 @@ def generate_html(events: List[KeynoteEvent], output_path: str = "public/index.h
       document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
       el.classList.add('active');
       render();
+    }}
+
+    function getBadgeClass(category) {{
+      if (category === 'Data & Cloud Infrastructure') return 'badge-data';
+      if (category === 'AI & LLMs') return 'badge-ai';
+      if (category === 'Software & Dev Tools') return 'badge-dev';
+      return 'badge-hardware';
     }}
 
     function render() {{
@@ -248,35 +300,33 @@ def generate_html(events: List[KeynoteEvent], output_path: str = "public/index.h
         const endTimeStr = end.toLocaleTimeString(undefined, {{ hour: '2-digit', minute: '2-digit' }});
         const tzName = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-        // Badge class
-        let badgeClass = 'badge-hardware';
-        if (ev.category.includes('Data') || ev.category.includes('Cloud')) badgeClass = 'badge-datacloude';
-        else if (ev.category.includes('AI')) badgeClass = 'badge-ai';
+        const badgeClass = getBadgeClass(ev.category);
+        const streamUrl = safeHttpUrl(ev.stream_url);
 
         const gcalAddUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
           '&text=' + encodeURIComponent('[' + ev.company + '] ' + ev.title) +
           '&dates=' + start.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z/' +
                       end.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z' +
-          '&details=' + encodeURIComponent(ev.description + '\\n\\nStream: ' + ev.stream_url) +
-          '&location=' + encodeURIComponent(ev.stream_url || ev.location);
+          '&details=' + encodeURIComponent((ev.description || '') + (streamUrl ? '\\n\\nStream: ' + streamUrl : '')) +
+          '&location=' + encodeURIComponent(streamUrl || ev.location || 'Livestream');
 
         const card = document.createElement('div');
         card.className = 'card';
         card.innerHTML = `
           <div class="card-header">
-            <div class="card-title">${{ev.title}}</div>
-            <span class="badge ${{badgeClass}}">${{ev.category}}</span>
+            <div class="card-title">${{escapeHtml(ev.title)}}</div>
+            <span class="badge ${{badgeClass}}">${{escapeHtml(ev.category)}}</span>
           </div>
           <div class="time-row">
-            <div class="time-item">📅 ${{dateFormatted}}</div>
-            <div class="time-item">⏰ ${{startTimeStr}} – ${{endTimeStr}} (${{tzName}})</div>
+            <div class="time-item">📅 ${{escapeHtml(dateFormatted)}}</div>
+            <div class="time-item">⏰ ${{escapeHtml(startTimeStr)}} – ${{escapeHtml(endTimeStr)}} (${{escapeHtml(tzName)}})</div>
           </div>
-          <div class="card-desc">${{ev.description}}</div>
+          <div class="card-desc">${{escapeHtml(ev.description)}}</div>
           <div class="card-footer">
-            <span class="company-tag">🏢 ${{ev.company}}</span>
+            <span class="company-tag">🏢 ${{escapeHtml(ev.company)}}</span>
             <div class="card-actions">
-              ${{ev.stream_url ? `<a href="${{ev.stream_url}}" target="_blank" class="btn btn-secondary">🔴 Watch Stream</a>` : ''}}
-              <a href="${{gcalAddUrl}}" target="_blank" class="btn btn-primary">➕ Add Event</a>
+              ${{streamUrl ? `<a href="${{escapeHtml(streamUrl)}}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">🔴 Watch Stream</a>` : ''}}
+              <a href="${{escapeHtml(gcalAddUrl)}}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">➕ Add Event</a>
             </div>
           </div>
         `;

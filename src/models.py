@@ -1,8 +1,16 @@
-from dataclasses import dataclass, field
-from datetime import datetime, timedelta
-import pytz
-from typing import Optional
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from icalendar import Event, Alarm
+
+VALID_CATEGORIES = (
+    "Hardware & Consumer Tech",
+    "Data & Cloud Infrastructure",
+    "AI & LLMs",
+    "Software & Dev Tools",
+)
+
+UID_DOMAIN = "tech-keynotes-calendar"
+
 
 @dataclass
 class KeynoteEvent:
@@ -17,6 +25,10 @@ class KeynoteEvent:
     location: str = "Livestream"
     source: str = "curated"
     source_url: str = ""
+
+    @property
+    def rfc_uid(self) -> str:
+        return self.uid if "@" in self.uid else f"{self.uid}@{UID_DOMAIN}"
 
     def to_dict(self):
         return {
@@ -35,23 +47,24 @@ class KeynoteEvent:
 
     def to_ical_event(self) -> Event:
         event = Event()
-        event.add("uid", self.uid)
+        event.add("uid", self.rfc_uid)
         event.add("summary", f"[{self.company}] {self.title}")
-        
+
         # Ensure UTC timezone for DTSTART and DTEND (strictly time-bound, no all-day DATE)
-        start_utc = self.start_time.astimezone(pytz.utc)
-        end_utc = self.end_time.astimezone(pytz.utc)
-        
+        start_utc = self.start_time.astimezone(timezone.utc)
+        end_utc = self.end_time.astimezone(timezone.utc)
+
         event.add("dtstart", start_utc)
         event.add("dtend", end_utc)
-        event.add("dtstamp", datetime.now(pytz.utc))
-        
+        # Deterministic DTSTAMP so unchanged feeds produce identical ICS bytes
+        event.add("dtstamp", start_utc)
+
         # Livestream location & URL
         full_location = f"{self.location} - {self.stream_url}" if self.stream_url else self.location
         event.add("location", full_location)
         if self.stream_url:
             event.add("url", self.stream_url)
-        
+
         # Rich description with direct watch link
         full_desc = (
             f"{self.description}\n\n"
@@ -65,12 +78,12 @@ class KeynoteEvent:
         event.add("description", full_desc)
         event.add("categories", [self.category, self.company, "Tech Keynote"])
         event.add("status", "CONFIRMED")
-        
+
         # Alarm: 30 minutes before keynote
         alarm = Alarm()
         alarm.add("action", "DISPLAY")
         alarm.add("description", f"Keynote Starting Soon: [{self.company}] {self.title}")
         alarm.add("trigger", timedelta(minutes=-30))
         event.add_component(alarm)
-        
+
         return event

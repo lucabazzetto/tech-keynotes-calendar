@@ -61,7 +61,7 @@ techmeme:
   - antitrust
   - testimony
 youtube_channels:
-- id: UCE_M8A5yxnL465_QV9TWQUw
+- id: UCE_M8A5yxnLfW0KghEeajjw
   name: Apple
   category: Hardware & Consumer Tech
   company: Apple
@@ -69,7 +69,7 @@ youtube_channels:
   canonical_time: '10:00'
   canonical_tz: America/Los_Angeles
   livestream_hub: https://www.youtube.com/@Apple/streams
-- id: UCt2RR5sMvXveF0wO_q_Nq8w
+- id: UCIG1k8umaCIIrujZPzZPIMA
   name: Made by Google
   category: Hardware & Consumer Tech
   company: Google
@@ -85,7 +85,7 @@ youtube_channels:
   canonical_time: '10:00'
   canonical_tz: America/Los_Angeles
   livestream_hub: https://www.youtube.com/@Google/streams
-- id: UCWwgaK7x0_W4LXZq24WBnLQ
+- id: UCWwgaK7x0_FR1goeSRazfsQ
   name: Samsung
   category: Hardware & Consumer Tech
   company: Samsung
@@ -93,7 +93,7 @@ youtube_channels:
   canonical_time: '10:00'
   canonical_tz: America/New_York
   livestream_hub: https://www.youtube.com/@Samsung/streams
-- id: UCvKQEn-TuTlow4224Bh-vSw
+- id: UCXZCJLdBC09xxGZ6gcdrc6A
   name: OpenAI
   category: AI & LLMs
   company: OpenAI
@@ -101,7 +101,7 @@ youtube_channels:
   canonical_time: '10:00'
   canonical_tz: America/Los_Angeles
   livestream_hub: https://www.youtube.com/@OpenAI/streams
-- id: UCrhJgi4n1i-Vf3hT90mB3uQ
+- id: UCFtEEv80fQVKkD4h1PF-Xqw
   name: Microsoft
   category: Software & Dev Tools
   company: Microsoft
@@ -117,7 +117,7 @@ youtube_channels:
   canonical_time: '08:30'
   canonical_tz: America/Los_Angeles
   livestream_hub: https://www.youtube.com/@amazonwebservices/streams
-- id: UCJS9lqq9vSMy2846xSIW5Qw
+- id: UCJS9pqu9BzkAMNTmzNMNhvg
   name: Google Cloud Tech
   category: Data & Cloud Infrastructure
   company: Google Cloud
@@ -133,7 +133,7 @@ youtube_channels:
   canonical_time: '09:00'
   canonical_tz: America/Los_Angeles
   livestream_hub: https://www.youtube.com/@Databricks/streams
-- id: UCkF5d54qZ9X57x9r816f_wA
+- id: UCs10x-muRrTQMJ4Ya-fmIlw
   name: Snowflake Inc.
   category: Data & Cloud Infrastructure
   company: Snowflake
@@ -141,7 +141,7 @@ youtube_channels:
   canonical_time: '09:00'
   canonical_tz: America/Los_Angeles
   livestream_hub: https://www.youtube.com/@SnowflakeInc/streams
-- id: UCQG4x2hAeoV5ZkP0XG9gSjw
+- id: UCHuiy8bXnmK5nisYHUd1J5g
   name: NVIDIA
   category: AI & LLMs
   company: NVIDIA

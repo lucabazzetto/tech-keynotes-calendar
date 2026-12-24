@@ -56,118 +56,73 @@ youtube_channels:
   category: Hardware & Consumer Tech
   company: Apple
   default_duration_minutes: 120
-  canonical_time: '10:00'
-  canonical_tz: America/Los_Angeles
-  livestream_hub: https://www.youtube.com/@Apple/streams
 - id: UCIG1k8umaCIIrujZPzZPIMA
   name: Made by Google
   category: Hardware & Consumer Tech
   company: Google
   default_duration_minutes: 120
-  canonical_time: '10:00'
-  canonical_tz: America/Los_Angeles
-  livestream_hub: https://www.youtube.com/@madebygoogle/streams
 - id: UC_x5XG1OV2P6uZZ5FSM9Ttw
   name: Google
   category: AI & LLMs
   company: Google
   default_duration_minutes: 120
-  canonical_time: '10:00'
-  canonical_tz: America/Los_Angeles
-  livestream_hub: https://www.youtube.com/@Google/streams
 - id: UCWwgaK7x0_FR1goeSRazfsQ
   name: Samsung
   category: Hardware & Consumer Tech
   company: Samsung
   default_duration_minutes: 90
-  canonical_time: '10:00'
-  canonical_tz: America/New_York
-  livestream_hub: https://www.youtube.com/@Samsung/streams
 - id: UCXZCJLdBC09xxGZ6gcdrc6A
   name: OpenAI
   category: AI & LLMs
   company: OpenAI
   default_duration_minutes: 60
-  canonical_time: '10:00'
-  canonical_tz: America/Los_Angeles
-  livestream_hub: https://www.youtube.com/@OpenAI/streams
 - id: UCFtEEv80fQVKkD4h1PF-Xqw
   name: Microsoft
   category: Software & Dev Tools
   company: Microsoft
   default_duration_minutes: 120
-  canonical_time: '09:00'
-  canonical_tz: America/Los_Angeles
-  livestream_hub: https://www.youtube.com/@Microsoft/streams
 - id: UCd6MoB9NC6uYN2grvUNT-Zg
   name: Amazon Web Services
   category: Data & Cloud Infrastructure
   company: AWS
   default_duration_minutes: 120
-  canonical_time: '08:30'
-  canonical_tz: America/Los_Angeles
-  livestream_hub: https://www.youtube.com/@amazonwebservices/streams
 - id: UCJS9pqu9BzkAMNTmzNMNhvg
   name: Google Cloud Tech
   category: Data & Cloud Infrastructure
   company: Google Cloud
   default_duration_minutes: 120
-  canonical_time: '09:00'
-  canonical_tz: America/Los_Angeles
-  livestream_hub: https://www.youtube.com/@googlecloudtech/streams
 - id: UC3q8O3Bh2Le8Rj1-Q-_UUbA
   name: Databricks
   category: Data & Cloud Infrastructure
   company: Databricks
   default_duration_minutes: 120
-  canonical_time: '09:00'
-  canonical_tz: America/Los_Angeles
-  livestream_hub: https://www.youtube.com/@Databricks/streams
 - id: UCs10x-muRrTQMJ4Ya-fmIlw
   name: Snowflake Inc.
   category: Data & Cloud Infrastructure
   company: Snowflake
   default_duration_minutes: 120
-  canonical_time: '09:00'
-  canonical_tz: America/Los_Angeles
-  livestream_hub: https://www.youtube.com/@SnowflakeInc/streams
 - id: UCHuiy8bXnmK5nisYHUd1J5g
   name: NVIDIA
   category: AI & LLMs
   company: NVIDIA
   default_duration_minutes: 120
-  canonical_time: '11:00'
-  canonical_tz: America/Los_Angeles
-  livestream_hub: https://www.youtube.com/@NVIDIA/streams
 - id: UCrDwWp7EBBv4NwvScIpBDOA
   name: Anthropic
   category: AI & LLMs
   company: Anthropic
   default_duration_minutes: 90
-  canonical_time: '10:00'
-  canonical_tz: America/Los_Angeles
-  livestream_hub: https://www.youtube.com/channel/UCrDwWp7EBBv4NwvScIpBDOA/streams
 - id: UC7c3Kb6jYCRj4JOHHZTxKsQ
   name: GitHub
   category: Software & Dev Tools
   company: GitHub
   default_duration_minutes: 90
-  canonical_time: '09:00'
-  canonical_tz: America/Los_Angeles
-  livestream_hub: https://www.youtube.com/channel/UC7c3Kb6jYCRj4JOHHZTxKsQ/streams
 - id: UCHCThmyZ-2yWkv0UVeBDdnQ
   name: Oracle
   category: Data & Cloud Infrastructure
   company: Oracle
   default_duration_minutes: 90
-  canonical_time: '09:00'
-  canonical_tz: America/Los_Angeles
-  livestream_hub: https://www.youtube.com/channel/UCHCThmyZ-2yWkv0UVeBDdnQ/streams
 - id: UCcPZvKtWyYq6d_kCbjyTRSQ
   name: Astronomer / Apache Airflow
   category: Data & Cloud Infrastructure
   company: Apache Airflow
   default_duration_minutes: 90
-  canonical_time: '09:00'
-  canonical_tz: America/Los_Angeles
-  livestream_hub: https://www.youtube.com/channel/UCcPZvKtWyYq6d_kCbjyTRSQ/streams

@@ -41,8 +41,7 @@ def resolve_youtube_channel_id(handle_or_url):
         print(f"Could not auto-resolve channel ID from {url}: {e}")
     return None
 
-def cmd_add_channel(args):
-    sources_path = "config/sources.yaml"
+def cmd_add_channel(args, sources_path="config/sources.yaml"):
     cfg = load_yaml(sources_path)
     
     ch_id = args.channel_id
@@ -68,23 +67,19 @@ def cmd_add_channel(args):
         "category": args.category,
         "company": args.company,
         "default_duration_minutes": args.duration,
-        "canonical_time": args.time,
-        "canonical_tz": args.tz,
-        "livestream_hub": f"https://www.youtube.com/channel/{ch_id}/streams"
     }
     channels.append(new_channel)
 
     # Also add keyword to techmeme positive keywords if not present
     tm_keywords = cfg.setdefault("techmeme", {}).setdefault("positive_keywords", [])
-    for kw in [args.company, f"{args.company} Event", f"{args.company} Keynote"]:
+    for kw in [f"{args.company} Event", f"{args.company} Keynote"]:
         if kw not in tm_keywords:
             tm_keywords.append(kw)
 
     save_yaml(sources_path, cfg)
     print(f"✅ Successfully added {args.company} to config/sources.yaml and updated Techmeme keywords.")
 
-def cmd_add_event(args):
-    curated_path = "config/curated_events.yaml"
+def cmd_add_event(args, curated_path="config/curated_events.yaml"):
     data = load_yaml(curated_path)
     events = data.setdefault("events", [])
 
@@ -137,8 +132,6 @@ def main():
     p_chan.add_argument("--handle", help="YouTube handle (e.g. @anthropic-ai)")
     p_chan.add_argument("--channel-id", help="Explicit YouTube Channel ID (starts with UC...)")
     p_chan.add_argument("--name", help="Display name (defaults to company)")
-    p_chan.add_argument("--time", default="10:00", help="Canonical broadcast time (default 10:00)")
-    p_chan.add_argument("--tz", default="America/Los_Angeles", help="Canonical timezone (default America/Los_Angeles)")
     p_chan.add_argument("--duration", type=int, default=90, help="Default duration in minutes")
     p_chan.set_defaults(func=cmd_add_channel)
 

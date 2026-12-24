@@ -56,9 +56,7 @@ Do NOT edit YAML manually when possible; use the built-in management CLI:
 .venv/bin/python -m src.manage add-channel \
   --company "Anthropic" \
   --handle "@anthropic-ai" \
-  --category "AI & LLMs" \
-  --time "10:00" \
-  --tz "America/Los_Angeles"
+  --category "AI & LLMs"
 
 # 2. ONLY if the keynote date AND start time are officially announced:
 .venv/bin/python -m src.manage add-event \
@@ -161,3 +159,4 @@ git push origin main
 | 2026-11-28 | Claude Code (Opus 5.5) | Rename to AGENTS.md | Renamed AI_CONTEXT.md to AGENTS.md (standard file read by Antigravity/Gemini, Codex, etc.); CLAUDE.md only imports it with `@AGENTS.md`. |
 | 2026-12-24 | Antigravity (Gemini) | Remove Web UI, GitHub Actions & GitHub Pages | Service runs headless on mini PC `CT 107` (`https://keynotes.bazzetto.duckdns.org`); removed `index.html`, CI workflow, `gh-pages`, and untracked `public/`. |
 | 2026-12-24 | Antigravity (Gemini) | Stabilize healthcheck & reduce alert noise | Separated transient `warnings` from critical `errors` (≥50% YouTube failure threshold), added feed circuit breaker in `src/main.py`, tightened Techmeme keywords, and added company alias matching in `find_unverified_leads()`. |
+| 2026-12-24 | Antigravity (Gemini) | Optimize YouTube extractor & cleanup | Fixed duplicate `[Company]` / URL in YouTube events, parallelized channel fetching (`ThreadPoolExecutor`), added `/streams` tab discovery and 7-day `.cache/youtube_non_live.json` cache, removed dead config fields (`canonical_time`, `canonical_tz`, `livestream_hub`) and unused `pytz`. |

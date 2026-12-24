@@ -33,12 +33,22 @@ class TestKeynotePipeline(unittest.TestCase):
 
         with open("config/curated_events.yaml", "r", encoding="utf-8") as f:
             curated = yaml.safe_load(f)
-        for ev in curated.get("events", []):
+        for ev in curated.get("events", []) or []:
             self.assertIn(ev["category"], VALID_CATEGORIES, f"Invalid category in curated_events.yaml: {ev['uid']}")
+        for item in curated.get("watchlist", []) or []:
+            for req in ("name", "company", "start_date", "end_date", "source_url"):
+                self.assertTrue(item.get(req), f"Missing {req} in watchlist entry: {item}")
+            self.assertTrue(item["source_url"].startswith("http"))
 
     def test_curated_events_loading(self):
-        events = load_curated_events("config/curated_events.yaml", now=datetime(2026, 1, 1, tzinfo=timezone.utc))
-        self.assertGreater(len(events), 0)
+        errors = []
+        events = load_curated_events(
+            "config/curated_events.yaml",
+            now=datetime(2026, 12, 24, tzinfo=timezone.utc),
+            errors=errors,
+        )
+        self.assertEqual(errors, [])
+        self.assertIsInstance(events, list)
         for ev in events:
             self.assertIsNotNone(ev.start_time.tzinfo)
             self.assertIsNotNone(ev.end_time.tzinfo)

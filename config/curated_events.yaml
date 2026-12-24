@@ -12,56 +12,17 @@
 # time appears on an official page (or let the YouTube extractor pick up the scheduled stream).
 
 events:
-- uid: nvidia-gtc-berlin-2026-keynote
-  title: 'NVIDIA GTC Berlin: Jensen Huang Keynote'
-  company: NVIDIA
-  category: AI & LLMs
-  start_time: '2026-10-21T11:00:00+02:00'
-  end_time: '2026-10-21T13:00:00+02:00'
-  stream_url: https://www.nvidia.com/en-eu/gtc/keynote/
-  source_url: https://www.nvidia.com/en-eu/gtc/keynote/
-  description: NVIDIA CEO Jensen Huang live keynote at the Tempodrom.
-  location: Tempodrom, Berlin (Livestreamed)
-- uid: github-universe-2026-day1-keynote
-  title: 'GitHub Universe: Day 1 Keynote'
-  company: GitHub
-  category: Software & Dev Tools
-  start_time: '2026-10-28T09:00:00-07:00'
-  stream_url: https://www.youtube.com/watch?v=MZfqId_rrB0
-  source_url: https://githubuniverse.com/
-  description: GitHub Universe 2026 opening keynote.
-  location: Fort Mason Center, San Francisco, CA (Livestreamed)
-- uid: github-universe-2026-day2-keynote
-  title: 'GitHub Universe: Closing Keynote'
-  company: GitHub
-  category: Software & Dev Tools
-  start_time: '2026-10-29T14:00:00-07:00'
-  stream_url: https://www.youtube.com/watch?v=ZSMFrM54H2Q
-  source_url: https://githubuniverse.com/
-  description: GitHub Universe 2026 day 2 closing keynote.
-  location: Fort Mason Center, San Francisco, CA (Livestreamed)
-- uid: microsoft-ignite-2026-opening-keynote
-  title: 'Microsoft Ignite: Opening Keynote'
-  company: Microsoft
-  category: Software & Dev Tools
-  start_time: '2026-11-17T10:00:00-08:00'
-  end_time: '2026-11-17T12:00:00-08:00'
-  stream_url: https://ignite.microsoft.com/
-  source_url: https://www.microsoft.com/en-us/security/blog/2026/09/30/secure-whats-next-your-guide-to-microsoft-security-at-microsoft-ignite-2026/
-  description: Opening keynote with Satya Nadella and Judson Althoff.
-  location: Chase Center, San Francisco, CA (Livestreamed)
+- uid: samsung-first-look-2027-keynote
+  title: 'Samsung: The First Look 2027'
+  company: Samsung
+  category: Hardware & Consumer Tech
+  start_time: '2027-01-04T19:00:00-08:00'
+  stream_url: https://www.youtube.com/@Samsung/streams
+  source_url: https://news.samsung.com/global/
+  description: Samsung Electronics pre-CES 2027 press conference led by DX Division CEO TM Roh unveiling AI TVs and connected smart home vision.
+  location: Wynn and Encore Las Vegas (Livestreamed)
 
 watchlist:
-- name: Oracle AI World 2026
-  company: Oracle
-  start_date: '2026-10-25'
-  end_date: '2026-10-28'
-  source_url: https://www.oracle.com/ai-world/faq/
-- name: AWS re:Invent 2026
-  company: AWS
-  start_date: '2026-11-30'
-  end_date: '2026-12-04'
-  source_url: https://aws.amazon.com/events/reinvent/
 - name: NVIDIA GTC 2027
   company: NVIDIA
   start_date: '2027-03-14'
@@ -77,8 +38,23 @@ watchlist:
   start_date: '2027-06-07'
   end_date: '2027-06-10'
   source_url: https://www.snowflake.com/en/summit/
+- name: Microsoft Build 2027
+  company: Microsoft
+  start_date: '2027-06-09'
+  end_date: '2027-06-10'
+  source_url: https://build.microsoft.com/
 - name: Databricks Data + AI Summit 2027
   company: Databricks
   start_date: '2027-06-21'
   end_date: '2027-06-24'
   source_url: https://www.databricks.com/dataaisummit
+- name: Oracle AI World 2027
+  company: Oracle
+  start_date: '2027-10-18'
+  end_date: '2027-10-21'
+  source_url: https://www.oracle.com/ai-world/
+- name: AWS re:Invent 2027
+  company: AWS
+  start_date: '2027-11-29'
+  end_date: '2027-12-03'
+  source_url: https://aws.amazon.com/events/reinvent/

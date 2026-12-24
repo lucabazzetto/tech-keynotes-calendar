@@ -1,6 +1,6 @@
 import os
 from src.pipeline import run_pipeline_with_report
-from src.generator import generate_ics, generate_json, generate_html, generate_health
+from src.generator import generate_ics, generate_json, generate_health
 
 
 def main():
@@ -20,7 +20,6 @@ def main():
 
     generate_ics(events, os.path.join(dist_dir, "tech_events.ics"))
     generate_json(events, os.path.join(dist_dir, "events.json"))
-    generate_html(events, os.path.join(dist_dir, "index.html"))
     generate_health(result, os.path.join(dist_dir, "health.json"))
 
     print("==================================================")

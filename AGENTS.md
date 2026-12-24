@@ -76,14 +76,14 @@ Do NOT edit YAML manually when possible; use the built-in management CLI:
 # 1. Verify tests pass
 .venv/bin/python -m unittest discover tests
 
-# 2. Run pipeline to refresh public feeds
+# 2. Run pipeline locally to verify output
 .venv/bin/python -m src.main
 
-# 3. Commit with Conventional Commits
-git add config/ public/
+# 3. Commit with Conventional Commits (public/ is gitignored and built on CT 107)
+git add config/
 git commit -m "feat(sources): add Anthropic live monitoring and keynote tracking"
 
-# 4. Push to remote
+# 4. Push to remote (CT 107 pulls automatically on its systemd timer)
 git push origin main
 ```
 
@@ -121,20 +121,23 @@ git push origin main
 │   │   ├── techmeme.py       # Techmeme ICS → printed *leads* only (date-only, sometimes off by a day; never published)
 │   │   └── youtube.py        # Scheduled live streams, timed by YouTube's liveBroadcastDetails.startTimestamp
 │   ├── pipeline.py           # Ingestion, deduplication, stream enrichment, and chronological sorting
-│   ├── generator.py          # Generates public/tech_events.ics, public/events.json, and public/index.html
+│   ├── generator.py          # Generates public/tech_events.ics, public/events.json, and public/health.json
 │   └── main.py               # Main CLI entrypoint
 ├── tests/
 │   └── test_pipeline.py      # Unit tests (parsing, timezone awareness, RFC 5545 compliance)
-├── public/                   # Generated artifacts (served via GitHub Pages)
+├── public/                   # Generated at runtime (gitignored; served by Nginx on CT 107)
 │   ├── tech_events.ics       # Subscribable WebCal iCalendar feed
 │   ├── events.json           # JSON API output
-│   └── index.html            # Dark-mode responsive dashboard with 1-click GCal add buttons
-├── .github/workflows/
-│   └── sync_calendar.yml     # GitHub Actions workflow (runs every 6h and deploys to gh-pages)
+│   └── health.json           # Pipeline health & uncovered leads report (monitored by Uptime Kuma)
+├── docs/tasks/               # Task plans and INDEX.md
 ├── requirements.txt          # Python dependencies
 ├── README.md                 # User-facing guide and calendar subscription instructions
 └── AGENTS.md                 # Primary multi-model instruction manual
 ```
+
+### Production Deployment (Mini PC Homelab)
+- Runs headless on Proxmox `CT 107` **`keynotes`** (`10.10.10.67`, Debian 13, `/srv/keynotes`) via `keynotes-sync.timer` (systemd) + Nginx, exposed publicly via `CT 102` Caddy at `https://keynotes.bazzetto.duckdns.org` (`/tech_events.ics`, `/events.json`, `/health.json`).
+- **No GitHub Pages / No Web UI**: GitHub is used only as Git remote; feeds are generated and served exclusively from `CT 107`.
 
 ---
 
@@ -156,3 +159,4 @@ git push origin main
 | 2026-09-06 | Antigravity (Gemini) | Remove redundant CLAUDE.md | Consolidated all agent guidelines into single authoritative AI_CONTEXT.md file. |
 | 2026-10-04 | Claude Code (Opus 5.5) | Confirmed-only data policy | Removed guessed curated dates (e.g. OpenAI DevDay listed Oct 6, actual Sep 29), required `source_url`, dropped past events, YouTube now uses real scheduled start (was upload time), Techmeme demoted to unpublished leads, dedup by ±2h instead of same day. |
 | 2026-11-28 | Claude Code (Opus 5.5) | Rename to AGENTS.md | Renamed AI_CONTEXT.md to AGENTS.md (standard file read by Antigravity/Gemini, Codex, etc.); CLAUDE.md only imports it with `@AGENTS.md`. |
+| 2026-12-24 | Antigravity (Gemini) | Remove Web UI, GitHub Actions & GitHub Pages | Service runs headless on mini PC `CT 107` (`https://keynotes.bazzetto.duckdns.org`); removed `index.html`, CI workflow, `gh-pages`, and untracked `public/`. |

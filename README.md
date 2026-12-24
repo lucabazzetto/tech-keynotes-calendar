@@ -20,13 +20,13 @@ This pipeline solves that by:
 
 ## 📅 How to Subscribe in Google Calendar
 
-Once your repository is published to GitHub and GitHub Pages is enabled:
+Once the pipeline is running on the mini PC (`CT 107` `keynotes` → `https://keynotes.bazzetto.duckdns.org`):
 
 1. Copy your feed URL:
    ```text
-   webcal://<your-username>.github.io/<repo-name>/tech_events.ics
+   https://keynotes.bazzetto.duckdns.org/tech_events.ics
    ```
-   *(or the `https://` version)*
+   *(or `webcal://keynotes.bazzetto.duckdns.org/tech_events.ics`)*
 2. Open **[Google Calendar](https://calendar.google.com)** on your computer.
 3. On the left sidebar, next to **Other calendars**, click the **`+`** icon $\rightarrow$ **From URL**.
 4. Paste the URL and click **Add calendar**.
@@ -57,7 +57,7 @@ Once your repository is published to GitHub and GitHub Pages is enabled:
                │               Published Feeds                │
                │  • public/tech_events.ics (RFC 5545 WebCal)  │
                │  • public/events.json                        │
-               │  • public/index.html (Interactive Web UI)    │
+               │  • public/health.json (Uptime Kuma monitor)  │
                └──────────────────────────────────────────────┘
 ```
 
@@ -97,9 +97,6 @@ python -m src.main
 
 # 4. Run tests
 python -m unittest discover tests
-
-# 5. Preview Web Dashboard locally
-open public/index.html
 ```
 
 ---

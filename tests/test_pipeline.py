@@ -11,7 +11,7 @@ from src.extractors.curated import load_curated_events
 from src.extractors.techmeme import load_techmeme_leads
 from src.extractors.youtube import parse_live_details
 from src.pipeline import PipelineResult, merge_and_deduplicate
-from src.generator import generate_ics, generate_html, generate_health
+from src.generator import generate_ics, generate_health
 
 
 class TestKeynotePipeline(unittest.TestCase):
@@ -123,28 +123,6 @@ class TestKeynotePipeline(unittest.TestCase):
             self.assertEqual(str(v.get("summary")), "[Apple] Test Keynote")
             self.assertEqual(str(v.get("url")), "https://example.com/stream")
             self.assertIsInstance(v.get("dtstart").dt, datetime)
-
-    def test_html_escapes_script_and_includes_all_categories(self):
-        ev = KeynoteEvent(
-            uid="xss-1",
-            title="Bad </script><img src=x onerror=alert(1)>",
-            company="TestCo",
-            category="AI & LLMs",
-            start_time=datetime(2027, 1, 1, 10, 0, tzinfo=timezone.utc),
-            end_time=datetime(2027, 1, 1, 11, 0, tzinfo=timezone.utc),
-            stream_url="javascript:alert(1)",
-            description="Desc",
-        )
-        with tempfile.TemporaryDirectory() as tmpdir:
-            html_path = os.path.join(tmpdir, "index.html")
-            generate_html([ev], html_path)
-            with open(html_path, "r", encoding="utf-8") as f:
-                html = f.read()
-
-        self.assertNotIn("Bad </script>", html)
-        self.assertIn("Bad <\\/script>", html)
-        for cat in VALID_CATEGORIES:
-            self.assertIn(f"filterEvents('{cat}'", html)
 
     def test_health_json_generation(self):
         res = PipelineResult(

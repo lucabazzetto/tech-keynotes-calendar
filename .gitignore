@@ -14,3 +14,6 @@ __pycache__/
 Thumbs.db
 # Generated feed artifacts (built at runtime on CT 107)
 public/
+
+# Local runtime cache
+.cache/

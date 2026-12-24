@@ -19,31 +19,21 @@ techmeme:
   - Snowflake Summit
   - NVIDIA GTC
   - Meta Connect
-  - Anthropic
   - Anthropic Event
   - Anthropic Keynote
-  - Claude
   - Claude Keynote
   - Claude Showcase
-  - Anthropic Claude
-  - GitHub
   - GitHub Event
   - GitHub Keynote
-  - Oracle
+  - GitHub Universe
   - Oracle Event
   - Oracle Keynote
-  - Apache Airflow
-  - Apache Airflow Event
-  - Apache Airflow Keynote
-  - GitHub Universe
-  - GitHub Copilot
   - Oracle CloudWorld
   - CloudWorld
-  - Oracle Cloud
+  - Oracle AI World
+  - Apache Airflow Event
+  - Apache Airflow Keynote
   - Airflow Summit
-  - Astronomer
-  - M365 Copilot
-  - Microsoft Copilot
   negative_keywords:
   - earnings
   - quarterly

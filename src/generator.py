@@ -44,13 +44,16 @@ def generate_health(result, output_path: str = "public/health.json"):
         }
         for lead in result.uncovered_leads
     ]
+    warnings = getattr(result, "warnings", [])
     payload = {
         "status": "degraded" if result.errors else "ok",
         "last_run_utc": result.ran_at.isoformat(),
         "events_count": len(result.events),
         "leads_count": len(serialized_leads),
         "errors_count": len(result.errors),
+        "warnings_count": len(warnings),
         "errors": result.errors,
+        "warnings": warnings,
         "leads": serialized_leads,
     }
     with open(output_path, "w", encoding="utf-8") as f:

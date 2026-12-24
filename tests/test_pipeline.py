@@ -9,9 +9,10 @@ from icalendar import Calendar
 from src.models import KeynoteEvent, VALID_CATEGORIES
 from src.extractors.curated import load_curated_events
 from src.extractors.techmeme import load_techmeme_leads
-from src.extractors.youtube import parse_live_details
-from src.pipeline import PipelineResult, merge_and_deduplicate
+from src.extractors.youtube import check_youtube_streams, parse_live_details
+from src.pipeline import PipelineResult, find_unverified_leads, merge_and_deduplicate
 from src.generator import generate_ics, generate_health
+from src.main import publish_outputs
 
 
 class TestKeynotePipeline(unittest.TestCase):
@@ -128,7 +129,8 @@ class TestKeynotePipeline(unittest.TestCase):
         res = PipelineResult(
             events=[],
             uncovered_leads=[{"title": "Lead 1", "start_date": date(2027, 1, 5), "end_date": date(2027, 1, 6), "url": "https://x"}],
-            errors=["youtube:Apple: HTTP 503"],
+            errors=["youtube: mass failure (8/15 channels failed)"],
+            warnings=["techmeme: HTTP 503"],
             ran_at=datetime(2026, 12, 20, 0, 0, tzinfo=timezone.utc),
         )
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -138,7 +140,164 @@ class TestKeynotePipeline(unittest.TestCase):
                 data = json.load(f)
         self.assertEqual(data["status"], "degraded")
         self.assertEqual(data["errors_count"], 1)
+        self.assertEqual(data["warnings_count"], 1)
         self.assertEqual(data["leads_count"], 1)
+
+    def test_health_status_ok_with_isolated_warnings(self):
+        res = PipelineResult(
+            events=[],
+            uncovered_leads=[],
+            errors=[],
+            warnings=["youtube:Apple: RSS HTTP 503", "techmeme: HTTP 502"],
+            ran_at=datetime(2026, 12, 20, 0, 0, tzinfo=timezone.utc),
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            health_path = os.path.join(tmpdir, "health.json")
+            generate_health(res, health_path)
+            with open(health_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        self.assertEqual(data["status"], "ok")
+        self.assertEqual(data["errors_count"], 0)
+        self.assertEqual(data["warnings_count"], 2)
+
+    def test_youtube_failure_threshold_warning_vs_critical(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cfg_path = os.path.join(tmpdir, "sources.yaml")
+            with open(cfg_path, "w", encoding="utf-8") as f:
+                yaml.safe_dump({
+                    "youtube_channels": [
+                        {"id": "UC1", "name": "Ch1", "company": "C1"},
+                        {"id": "UC2", "name": "Ch2", "company": "C2"},
+                        {"id": "UC3", "name": "Ch3", "company": "C3"},
+                        {"id": "UC4", "name": "Ch4", "company": "C4"},
+                    ]
+                }, f)
+
+            empty_rss = b"<feed xmlns='http://www.w3.org/2005/Atom'></feed>"
+            # 1 of 4 fails (<50%) -> warning only, no critical error
+            mock_session = MagicMock()
+            mock_session.get.side_effect = [
+                MagicMock(status_code=503, content=b""),
+                MagicMock(status_code=200, content=empty_rss),
+                MagicMock(status_code=200, content=empty_rss),
+                MagicMock(status_code=200, content=empty_rss),
+            ]
+            errors, warnings = [], []
+            check_youtube_streams(cfg_path, errors=errors, warnings=warnings, session=mock_session)
+            self.assertEqual(errors, [])
+            self.assertEqual(len(warnings), 1)
+
+            # 2 of 4 fail (>=50%) -> critical mass failure error
+            mock_session.get.side_effect = [
+                MagicMock(status_code=503, content=b""),
+                MagicMock(status_code=429, content=b""),
+                MagicMock(status_code=200, content=empty_rss),
+                MagicMock(status_code=200, content=empty_rss),
+            ]
+            errors, warnings = [], []
+            check_youtube_streams(cfg_path, errors=errors, warnings=warnings, session=mock_session)
+            self.assertTrue(any("mass failure" in e for e in errors))
+            self.assertEqual(warnings, [])
+
+    def test_techmeme_http_error_is_warning(self):
+        mock_session = MagicMock()
+        mock_session.get.return_value = MagicMock(status_code=503, content=b"")
+        errors, warnings = [], []
+        leads = load_techmeme_leads("config/sources.yaml", errors=errors, warnings=warnings, session=mock_session)
+        self.assertEqual(leads, [])
+        self.assertEqual(errors, [])
+        self.assertEqual(warnings, ["techmeme: HTTP 503"])
+
+    def test_circuit_breaker_preserves_valid_feed_on_critical_empty_run(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ics_path = os.path.join(tmpdir, "tech_events.ics")
+            json_path = os.path.join(tmpdir, "events.json")
+            health_path = os.path.join(tmpdir, "health.json")
+            existing_ics = b"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nSUMMARY:Existing\r\nEND:VCALENDAR\r\n"
+            with open(ics_path, "wb") as f:
+                f.write(existing_ics)
+            with open(json_path, "w", encoding="utf-8") as f:
+                f.write('[{"uid": "existing"}]')
+
+            degraded_empty = PipelineResult(
+                events=[],
+                errors=["curated: error loading config/curated_events.yaml: boom"],
+                ran_at=datetime(2026, 12, 24, 12, 0, tzinfo=timezone.utc),
+            )
+            wrote_feed = publish_outputs(degraded_empty, dist_dir=tmpdir)
+            self.assertFalse(wrote_feed)
+            with open(ics_path, "rb") as f:
+                self.assertEqual(f.read(), existing_ics)
+            with open(json_path, "r", encoding="utf-8") as f:
+                self.assertEqual(f.read(), '[{"uid": "existing"}]')
+            with open(health_path, "r", encoding="utf-8") as f:
+                health = json.load(f)
+            self.assertEqual(health["status"], "degraded")
+
+            # Healthy empty run SHOULD overwrite the feed (stale events must not remain)
+            healthy_empty = PipelineResult(
+                events=[],
+                errors=[],
+                warnings=["youtube:Apple: RSS HTTP 503"],
+                ran_at=datetime(2026, 12, 24, 13, 0, tzinfo=timezone.utc),
+            )
+            wrote_feed = publish_outputs(healthy_empty, dist_dir=tmpdir)
+            self.assertTrue(wrote_feed)
+            with open(json_path, "r", encoding="utf-8") as f:
+                self.assertEqual(json.load(f), [])
+            with open(health_path, "r", encoding="utf-8") as f:
+                health = json.load(f)
+            self.assertEqual(health["status"], "ok")
+
+    def test_find_unverified_leads_with_company_aliases(self):
+        today = date(2027, 1, 1)
+        events = [
+            KeynoteEvent(
+                uid="airflow-2027",
+                title="Airflow Summit Opening Keynote",
+                company="Apache Airflow",
+                category="Data & Cloud Infrastructure",
+                start_time=datetime(2027, 10, 10, 16, 0, tzinfo=timezone.utc),
+                end_time=datetime(2027, 10, 10, 18, 0, tzinfo=timezone.utc),
+                stream_url="https://example.com",
+                description="",
+            )
+        ]
+        watchlist = [
+            {"company": "AWS", "start_date": "2027-11-29", "end_date": "2027-12-03"},
+            {"company": "Meta", "start_date": "2027-09-20", "end_date": "2027-09-21"},
+        ]
+        leads = [
+            {
+                "title": "Amazon Web Services re:Invent 2027",
+                "start_date": date(2027, 11, 30),
+                "end_date": date(2027, 12, 4),
+                "url": "https://aws.amazon.com/reinvent",
+            },
+            {
+                "title": "Airflow Summit 2027",
+                "start_date": date(2027, 10, 10),
+                "end_date": date(2027, 10, 12),
+                "url": "https://airflowsummit.org",
+            },
+            {
+                "title": "Metadata Conference 2027",
+                "start_date": date(2027, 9, 20),
+                "end_date": date(2027, 9, 21),
+                "url": "https://metadata.example.com",
+            },
+            {
+                "title": "OpenAI DevDay 2027",
+                "start_date": date(2027, 10, 5),
+                "end_date": date(2027, 10, 5),
+                "url": "https://openai.com",
+            },
+        ]
+        uncovered = find_unverified_leads(leads, events, watchlist, today=today)
+        self.assertEqual(
+            [l["title"] for l in uncovered],
+            ["Metadata Conference 2027", "OpenAI DevDay 2027"],
+        )
 
 
 if __name__ == "__main__":

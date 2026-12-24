@@ -25,6 +25,7 @@ def _build_session() -> requests.Session:
 def load_techmeme_leads(
     config_path: str = "config/sources.yaml",
     errors: Optional[List[str]] = None,
+    warnings: Optional[List[str]] = None,
     session: Optional[requests.Session] = None,
 ) -> List[dict]:
     """Return keyword-matched Techmeme events as *leads* for manual verification.
@@ -57,14 +58,18 @@ def load_techmeme_leads(
         if resp.status_code != 200:
             msg = f"techmeme: HTTP {resp.status_code}"
             print(f"Failed to fetch Techmeme feed (status {resp.status_code})")
-            if errors is not None:
+            if warnings is not None:
+                warnings.append(msg)
+            elif errors is not None:
                 errors.append(msg)
             return leads
         cal = Calendar.from_ical(resp.content)
     except Exception as err:
         msg = f"techmeme: {err}"
         print(f"Could not retrieve or parse Techmeme ICS feed: {err}")
-        if errors is not None:
+        if warnings is not None:
+            warnings.append(msg)
+        elif errors is not None:
             errors.append(msg)
         return leads
 

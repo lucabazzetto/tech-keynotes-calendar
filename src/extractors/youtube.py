@@ -67,6 +67,7 @@ def check_youtube_streams(
     config_path: str = "config/sources.yaml",
     now: Optional[datetime] = None,
     errors: Optional[List[str]] = None,
+    warnings: Optional[List[str]] = None,
     session: Optional[requests.Session] = None,
 ) -> List[KeynoteEvent]:
     """Return only upcoming or in-progress scheduled live streams, timed by YouTube's own schedule."""
@@ -83,8 +84,10 @@ def check_youtube_streams(
         return events
 
     sess = session or build_http_session()
+    channels = cfg.get("youtube_channels", []) or []
+    channel_failures: List[str] = []
 
-    for ch in cfg.get("youtube_channels", []):
+    for ch in channels:
         ch_id = ch.get("id")
         ch_name = ch.get("name")
         company = ch.get("company", ch_name)
@@ -97,8 +100,7 @@ def check_youtube_streams(
             if feed_resp.status_code != 200:
                 msg = f"youtube:{ch_name}: RSS HTTP {feed_resp.status_code}"
                 print(f"Could not check YouTube channel {ch_name}: HTTP {feed_resp.status_code}")
-                if errors is not None:
-                    errors.append(msg)
+                channel_failures.append(msg)
                 continue
 
             feed = feedparser.parse(feed_resp.content)
@@ -144,7 +146,18 @@ def check_youtube_streams(
         except Exception as err:
             msg = f"youtube:{ch_name}: {err}"
             print(f"Could not check YouTube channel {ch_name}: {err}")
+            channel_failures.append(msg)
+
+    if channel_failures:
+        if len(channels) > 0 and len(channel_failures) * 2 >= len(channels):
             if errors is not None:
-                errors.append(msg)
+                errors.append(
+                    f"youtube: mass failure ({len(channel_failures)}/{len(channels)} channels failed)"
+                )
+                errors.extend(channel_failures)
+        elif warnings is not None:
+            warnings.extend(channel_failures)
+        elif errors is not None:
+            errors.extend(channel_failures)
 
     return events
